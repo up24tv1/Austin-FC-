@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Austin FC — 2025 Match Calendar (Austin Time)</title>
+  <meta name="description" content="Lightning‑fast Austin FC 2025 calendar in Austin time with .ics export, notes, and matchday tools. Verde!">
+  <style>
+    /* Opera‑Mini‑style: ultra‑light, high‑contrast, crisp interactions */
+    :root{
+      --verde:#00B140;          /* Austin FC green */
+      --ink:#0A0A0B;
+      --char:#141617;
+      --slate:#1e2327;
+      --smoke:#e6f7ee;
+      --gold:#e6d330;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{background: radial-gradient(1200px 600px at 20% -10%, #0f2016 0%, #0d1511 35%, #090a0b 100%) fixed; color:#F7FFF9; font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; min-height:100%}
+    a{color:var(--verde);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width:1200px;margin:auto;padding:16px}
+    .hero{position:relative;display:grid;gap:10px;align-items:center;justify-items:center;padding:18px 12px 14px;border-radius:16px;background: linear-gradient(160deg, rgba(0,177,64,.25), rgba(0,0,0,.35)); border:1px solid rgba(0,177,64,.25); box-shadow: 0 8px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)}
+    .tag{font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--smoke); opacity:.9; font-size:.8rem}
+    .title{font-weight:900; font-size:clamp(1.6rem,4.5vw,2.3rem); text-align:center}
+    .title b{color:var(--verde);text-shadow:0 0 22px rgba(0,177,64,.35)}
+    .sub{opacity:.95; text-align:center}
+    .cta-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px}
+    .btn{background:var(--verde); color:#08110b; padding:11px 16px; border-radius:999px; font-weight:800; border:none; cursor:pointer; transition: transform .12s ease, filter .2s ease; box-shadow:0 4px 18px rgba(0,177,64,.35)}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.alt{background:#111; color:#d0ffe2; border:1px solid rgba(0,177,64,.35)}
+    .cluster{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center}
+    .tick{display:inline-flex;align-items:center;gap:8px;background:rgba(0,177,64,.13);border:1px solid rgba(0,177,64,.3);padding:8px 10px;border-radius:12px;color:#d6ffe6}
+    .tick b{color:var(--verde)}
+    .nav{display:flex;justify-content:space-between;align-items:center;margin:16px 0;padding:10px 12px;border:1px solid rgba(0,177,64,.25);border-radius:14px;background:linear-gradient(180deg,rgba(0,177,64,.09),rgba(0,0,0,.2))}
+    .nav .label{font-weight:900;color:#d8ffe9}
+    .nav .month{font-size:1.1rem;font-weight:800;color:var(--verde)}
+    .nav .row{display:flex;gap:8px;align-items:center}
+    .chip{background:#101415;border:1px solid rgba(230,240,235,.14);color:#dffbea;padding:7px 10px;border-radius:12px;cursor:pointer}
+    .chip[aria-pressed="true"]{background:rgba(0,177,64,.15);border-color:rgba(0,177,64,.45)}
+    .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+    .dow{background:#0d1412;border:1px solid rgba(255,255,255,.06);color:#9bd7b3;text-align:center;padding:10px;border-radius:10px;font-weight:800}
+    .cell{background:#0b0f10;border:1px solid rgba(255,255,255,.06);min-height:110px;border-radius:12px;padding:10px;position:relative;transition:transform .12s ease, box-shadow .2s ease}
+    .cell:focus-visible{outline:2px solid var(--verde)}
+    .cell:hover{transform:translateY(-2px); box-shadow:0 10px 28px rgba(0,0,0,.4)}
+    .num{font-weight:900;opacity:.9;margin-bottom:6px;color:#caffdb}
+    .fx{background:linear-gradient(90deg, rgba(0,177,64,.25), rgba(0,0,0,.3)); border:1px solid rgba(0,177,64,.35); color:#eafff0; padding:8px;border-radius:10px;text-align:center;font-size:.9rem;margin-top:6px;position:relative;overflow:hidden}
+    .fx.home{background:linear-gradient(90deg, rgba(0,177,64,.38), rgba(0,0,0,.35)); color:#07150d}
+    .fx small{opacity:.9}
+    .ring{position:absolute;inset:6px;border:1.8px dashed rgba(0,177,64,.55);border-radius:10px;pointer-events:none}
+    .panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+    .card{background:linear-gradient(160deg,#0c1210,#0a0f0d);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px}
+    .stat{font-size:1.4rem;font-weight:900;color:var(--verde)}
+    .muted{color:#bfead0;opacity:.9}
+    dialog{border:none;background:transparent}
+    .modal{max-width:620px;width:min(92%,620px);background:linear-gradient(160deg,#0e1613 0%, #0a0f0d 60%);border:1px solid rgba(0,177,64,.35);border-radius:16px;padding:18px;color:#eafff0;box-shadow:0 12px 38px rgba(0,0,0,.6)}
+    .x{background:none;border:none;color:#d4ffea;font-size:1.8rem;position:absolute;right:12px;top:6px;cursor:pointer}
+    .notes{margin:18px 0}
+    .note-input{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0b1110;color:#dffdeb}
+    .note-btn{margin-top:8px}
+    .list .item{padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;margin-top:8px;background:#0c1210;display:flex;justify-content:space-between;align-items:center}
+    .buy{display:grid;gap:10px;margin:20px 0;padding:16px;border:1px solid rgba(0,177,64,.35);border-radius:16px;background:linear-gradient(160deg, rgba(0,177,64,.12), rgba(0,0,0,.4))}
+    .buy h3{font-size:1.2rem}
+    .bul{display:grid;gap:8px}
+    .bul li{list-style:none;display:flex;gap:8px;align-items:center}
+    .bul .dot{width:8px;height:8px;background:var(--verde);border-radius:50%}
+    @media (max-width:820px){.grid{grid-template-columns:repeat(7, minmax(0,1fr));gap:8px} .cell{min-height:94px;padding:8px}.dow{padding:8px}}
+    @media (max-width:640px){.grid{grid-template-columns:repeat(1,1fr)} .dow{display:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="tag">Austin FC • 2025</div>
+      <h1 class="title">Ultra‑fast <b>Verde</b> Calendar — Austin Time</h1>
+      <p class="sub">MLS + U.S. Open Cup fixtures, elegant modal details, .ics export, notes, and matchday tools. Built for speed — feels instant.</p>
+      <div class="cluster">
+        <span class="tick">⚡ <b>Instant</b> interactions</span>
+        <span class="tick">🕑 Austin time</span>
+        <span class="tick">📆 .ics export</span>
+        <span class="tick">🎟️ Tickets & Pub Club</span>
+      </div>
+      <div class="cta-row">
+        <button class="btn" id="todayBtn" type="button">Today</button>
+        <button class="btn alt" id="exportBtn" type="button" title="Export fixtures to .ics">Export .ics</button>
+        <a class="btn" href="https://maps.google.com/?q=Q2+Stadium" target="_blank" rel="noopener">Open Q2 Stadium Map</a>
+      </div>
+    </section>
+
+    <nav class="nav" aria-label="Month navigation">
+      <div class="row">
+        <button class="btn alt" id="prevBtn" type="button">← Prev</button>
+      </div>
+      <div>
+        <div class="label">Month</div>
+        <div class="month" id="currentMonth">September 2025</div>
+      </div>
+      <div class="row">
+        <button class="chip" id="filterMLS" aria-pressed="true">MLS</button>
+        <button class="chip" id="filterUSOC" aria-pressed="true">U.S. Open Cup</button>
+        <button class="btn alt" id="nextBtn" type="button">Next →</button>
+      </div>
+    </nav>
+
+    <section class="panel">
+      <div class="card"><div class="stat" id="matchCount">8</div><div class="muted">Upcoming matches</div></div>
+      <div class="card"><div class="stat">🏟️</div><div class="muted">Q2 Stadium • Austin, TX</div></div>
+      <div class="card"><div class="stat">🟩⬛</div><div class="muted">Verde forever</div></div>
+      <div class="card"><div class="stat">🎟️</div><div class="muted"><a href="https://seatgeek.com/austin-fc-tickets" target="_blank" rel="noopener">Buy Tickets</a></div></div>
+    </section>
+
+    <section class="grid" id="calendarGrid" role="grid" aria-label="Monthly calendar">
+      <!-- generated in JS -->
+    </section>
+
+    <section class="notes">
+      <h3 style="margin-bottom:8px">📝 Notes & Predictions</h3>
+      <input class="note-input" id="noteInput" placeholder="Add a quick note… (Enter to save)"/>
+      <button class="btn note-btn" id="addNoteBtn" type="button">Add Note</button>
+      <div class="list" id="notesList"></div>
+    </section>
+
+    <section id="buy" class="buy">
+      <h3>🔥 Austin FC Matchday <b>Verde+ Pack</b> (instant download)</h3>
+      <ul class="bul">
+        <li><span class="dot"></span> One‑click calendars (.ics) for MLS + Cup</li>
+        <li><span class="dot"></span> 3x Matchday alerts (1h, lineups, final link) via Telegram</li>
+        <li><span class="dot"></span> Pub Club map + verified watch parties</li>
+        <li><span class="dot"></span> Parking & gate cheat‑sheet for Q2</li>
+        <li><span class="dot"></span> 5 premium Verde wallpapers</li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn" href="#" onclick="alert('Hook this to your Gumroad/Stripe checkout link.');return false;">Get Verde+ ($7)</a>
+        <a class="btn alt" href="https://www.austinfc.com/pubclub" target="_blank" rel="noopener">Find Pub Club</a>
+      </div>
+      <small class="muted">Tip: Replace the button URL with your Gumroad product link to start selling immediately.</small>
+    </section>
+  </div>
+
+  <dialog id="fxModal">
+    <div class="modal">
+      <button class="x" aria-label="Close" onclick="closeModal()">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </dialog>
+
+  <script>
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const tz = 'America/Chicago'; // Austin time
+
+    // Persist view
+    const persisted = JSON.parse(localStorage.getItem('atxState')||'{}');
+    let currentMonth = Number.isInteger(persisted.month) ? persisted.month : 8; // September (0-indexed)
+    let currentYear  = Number.isInteger(persisted.year)  ? persisted.year  : 2025;
+
+    // Source: ESPN fixtures + club announcements (times as shown, Austin time where applicable)
+    // Competitions: MLS, USOC
+    const fixtures = {
+      '2025-09-07': { opponent:'Sporting Kansas City', type:'away', time:'19:00', competition:'MLS', venue:'Children\\'s Mercy Park, Kansas City, KS', tv:'MLS Season Pass' },
+      '2025-09-13': { opponent:'FC Dallas', type:'away', time:'20:30', competition:'MLS', venue:'Toyota Stadium, Frisco, TX', tv:'MLS Season Pass' },
+      '2025-09-17': { opponent:'Minnesota United FC', type:'away', time:'20:30', competition:'USOC', venue:'Allianz Field, St. Paul, MN', tv:'CBSSN/Paramount+' },
+      '2025-09-21': { opponent:'Seattle Sounders FC', type:'home', time:'19:00', competition:'MLS', venue:'Q2 Stadium, Austin, TX', tv:'MLS Season Pass' },
+      '2025-09-27': { opponent:'Real Salt Lake', type:'away', time:'21:30', competition:'MLS', venue:'America First Field, Sandy, UT', tv:'MLS Season Pass' },
+      '2025-10-04': { opponent:'St. Louis CITY SC', type:'home', time:'20:30', competition:'MLS', venue:'Q2 Stadium, Austin, TX', tv:'MLS Season Pass' },
+      '2025-10-12': { opponent:'Los Angeles FC', type:'home', time:'18:00', competition:'MLS', venue:'Q2 Stadium, Austin, TX', tv:'MLS Season Pass' },
+      '2025-10-18': { opponent:'San Jose Earthquakes', type:'away', time:'21:00', competition:'MLS', venue:'PayPal Park, San Jose, CA', tv:'MLS Season Pass' }
+    };
+
+    const compFilters = { MLS:true, USOC:true };
+
+    function pad(n){return String(n).padStart(2,'0')}
+    function fmtDate(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}
+    function persist(){localStorage.setItem('atxState', JSON.stringify({month:currentMonth,year:currentYear}))}
+
+    const grid = document.getElementById('calendarGrid');
+    const monthEl = document.getElementById('currentMonth');
+    const matchCountEl = document.getElementById('matchCount');
+    const modal = document.getElementById('fxModal');
+    const modalContent = document.getElementById('modalContent');
+
+    function generate(){
+      monthEl.textContent = `${months[currentMonth]} ${currentYear}`;
+      grid.innerHTML='';
+      // headers
+      for(const d of days){
+        const h = document.createElement('div');
+        h.className='dow'; h.textContent=d.slice(0,3); grid.appendChild(h);
+      }
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const daysInMonth = new Date(currentYear, currentMonth+1, 0).getDate();
+      for(let i=0;i<firstDay;i++){ grid.appendChild(document.createElement('div')); }
+
+      const today = new Date();
+      const isThisMonth = today.getFullYear()==currentYear && today.getMonth()==currentMonth;
+      let count = 0;
+
+      for(let day=1; day<=daysInMonth; day++){
+        const el = document.createElement('button');
+        el.type='button'; el.className='cell'; el.setAttribute('role','gridcell');
+        const dateStr = fmtDate(currentYear,currentMonth,day);
+        el.innerHTML = `<div class="num">${day}</div>`;
+
+        if(isThisMonth && today.getDate()===day){ const ring=document.createElement('div'); ring.className='ring'; el.appendChild(ring); }
+
+        const fx = fixtures[dateStr];
+        if(fx && compFilters[fx.competition]){
+          count++;
+          const cls = fx.type==='home' ? 'fx home' : 'fx';
+          el.insertAdjacentHTML('beforeend', `<div class="${cls}" data-date="${dateStr}">${fx.type==='home'?'🏠':'✈️'} ${fx.competition} • vs ${fx.opponent}<br><small>⏰ ${fx.time} • ${fx.tv||''}</small></div>`);
+          el.addEventListener('click', ()=>show(dateStr));
+        }
+
+        grid.appendChild(el);
+      }
+
+      matchCountEl.textContent = count;
+    }
+
+    function change(delta){
+      currentMonth += delta;
+      if(currentMonth>11){currentMonth=0;currentYear++;}
+      else if(currentMonth<0){currentMonth=11;currentYear--;}
+      persist(); generate();
+    }
+
+    function show(dateStr){
+      const fx = fixtures[dateStr]; if(!fx) return;
+      const dt = new Date(`${dateStr}T${fx.time}:00`);
+      modalContent.innerHTML = `
+        <h2 style="margin:6px 0 10px">🟩⬛ Austin FC vs ${fx.opponent}</h2>
+        <div style="display:grid;gap:6px">
+          <div>📅 ${dt.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+          <div>⏰ ${fx.time} (Austin time)</div>
+          <div>${fx.type==='home'?'🏟️ <b>Home</b> — Q2 Stadium, Austin':'✈️ <b>Away</b>'}</div>
+          <div>🏆 ${fx.competition}</div>
+          <div>📺 ${fx.tv||'—'}</div>
+          <div>📍 ${fx.venue||'—'}</div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn" href="https://seatgeek.com/austin-fc-tickets" target="_blank" rel="noopener">Buy Tickets</a>
+          <a class="btn alt" href="https://www.austinfc.com/pubclub" target="_blank" rel="noopener">Pub Club</a>
+          <a class="btn alt" href="https://maps.google.com/?q=Q2+Stadium" target="_blank" rel="noopener">Q2 Map</a>
+        </div>
+      `;
+      if(typeof modal.showModal==='function'){ modal.showModal(); } else { modal.setAttribute('open',''); }
+    }
+
+    function closeModal(){ if(typeof modal.close==='function'){ modal.close(); } else { modal.removeAttribute('open'); } }
+
+    // Notes
+    let notes = JSON.parse(localStorage.getItem('atxNotes')||'[]');
+    function saveNotes(){ localStorage.setItem('atxNotes', JSON.stringify(notes)); }
+    function renderNotes(){
+      const list = document.getElementById('notesList');
+      list.innerHTML = notes.map(n=>`<div class="item"><div><div>${n.text}</div><small class="muted">${n.date}</small></div><button class="btn alt" onclick="delNote(${n.id})">❌</button></div>`).join('');
+    }
+    function addNote(){
+      const i = document.getElementById('noteInput');
+      const t = (i.value||'').trim(); if(!t) return;
+      notes.unshift({id:Date.now(), text:t, date:new Date().toLocaleDateString()});
+      i.value=''; saveNotes(); renderNotes();
+    }
+    function delNote(id){ notes = notes.filter(n=>n.id!==id); saveNotes(); renderNotes(); }
+
+    // .ics export (Austin time, naive/floating)
+    function toICSDate(dateStr, timeStr){
+      const [y,m,d] = dateStr.split('-').map(Number);
+      const [hh,mm] = (timeStr||'19:00').split(':').map(Number);
+      return `${y}${String(m).padStart(2,'0')}${String(d).padStart(2,'0')}T${String(hh).padStart(2,'0')}${String(mm).padStart(2,'0')}00`;
+    }
+    function exportICS(){
+      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ATX Verde Calendar//EN','CALSCALE:GREGORIAN'];
+      const keys = Object.keys(fixtures).sort();
+      for(const k of keys){
+        const fx = fixtures[k];
+        if(!compFilters[fx.competition]) continue;
+        const dtStart = toICSDate(k, fx.time);
+        const [h,m] = fx.time.split(':').map(Number);
+        const endH = (h+2)%24; const dayRoll = h+2>=24 ? 1 : 0;
+        const endDate = new Date(k); endDate.setDate(endDate.getDate()+dayRoll);
+        const dtEnd = toICSDate(endDate.toISOString().slice(0,10), `${String(endH).padStart(2,'0')}:${String(m).padStart(2,'0')}`);
+        const uid = `atx-${k}-${fx.opponent.replace(/\s+/g,'').toLowerCase()}@local`;
+        const summary = `Austin FC vs ${fx.opponent} (${fx.competition})`;
+        const loc = fx.type==='home' ? 'Q2 Stadium, Austin, TX' : (fx.venue || 'Away');
+        lines.push('BEGIN:VEVENT',`UID:${uid}`,`DTSTAMP:${toICSDate(new Date().toISOString().slice(0,10), new Date().toTimeString().slice(0,5))}`,`DTSTART:${dtStart}`,`DTEND:${dtEnd}`,`SUMMARY:${summary}`,`LOCATION:${loc}`,'END:VEVENT');
+      }
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\\r\\n')], {type:'text/calendar'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='austinfc-2025-upcoming.ics'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    // Filters
+    function toggleFilter(key,btnId){
+      compFilters[key] = !compFilters[key];
+      document.getElementById(btnId).setAttribute('aria-pressed', String(compFilters[key]));
+      generate();
+    }
+
+    // Wire up
+    document.getElementById('prevBtn').addEventListener('click', ()=>change(-1));
+    document.getElementById('nextBtn').addEventListener('click', ()=>change(1));
+    document.getElementById('todayBtn').addEventListener('click', ()=>{const n=new Date();currentMonth=n.getMonth();currentYear=n.getFullYear();persist();generate();});
+    document.getElementById('exportBtn').addEventListener('click', exportICS);
+    document.getElementById('addNoteBtn').addEventListener('click', addNote);
+    document.getElementById('noteInput').addEventListener('keypress', e=>{ if(e.key==='Enter') addNote(); });
+    document.getElementById('filterMLS').addEventListener('click', ()=>toggleFilter('MLS','filterMLS'));
+    document.getElementById('filterUSOC').addEventListener('click', ()=>toggleFilter('USOC','filterUSOC'));
+    window.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+    window.addEventListener('click', e=>{ if(e.target===document.getElementById('fxModal')) closeModal(); });
+
+    // Init
+    generate(); renderNotes();
+  </script>
+</body>
+</html>
